@@ -1,0 +1,54 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "name": "Tutorial",
+      "vertices": [
+        { "id": 1, "x": 100, "y": 150 },
+        { "id": 2, "x": 300, "y": 150 },
+        { "id": 3, "x": 500, "y": 150 },
+        { "id": 4, "x": 300, "y": 300 }
+      ],
+      "edges": [
+        { "from": 1, "to": 2, "color": "red" },
+        { "from": 2, "to": 3, "color": "blue" },
+        { "from": 3, "to": 4, "color": "green" },
+        { "from": 4, "to": 1, "color": "blue" }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Fork",
+      "vertices": [
+        { "id": 1, "x": 200, "y": 100 },
+        { "id": 2, "x": 100, "y": 300 },
+        { "id": 3, "x": 300, "y": 300 }
+      ],
+      "edges": [
+        { "from": 1, "to": 2, "color": "red" },
+        { "from": 1, "to": 3, "color": "green" }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "PSL(2,7)",
+      "vertices": [
+        { "id": 1, "x": 200, "y": 100 },
+        { "id": 2, "x": 100, "y": 250 },
+        { "id": 3, "x": 200, "y": 250 },
+        { "id": 4, "x": 300, "y": 250 },
+        { "id": 5, "x": 100, "y": 400 },
+        { "id": 6, "x": 200, "y": 400 },
+        { "id": 7, "x": 300, "y": 400 }
+      ],
+      "edges": [
+        { "from": 1, "to": 2, "color": "red" },
+        { "from": 1, "to": 3, "color": "green" },
+        { "from": 1, "to": 4, "color": "blue" },
+        { "from": 2, "to": 5, "color": "green" },
+        { "from": 3, "to": 6, "color": "blue" },
+        { "from": 4, "to": 7, "color": "red" }
+      ]
+    }
+  ]
+}

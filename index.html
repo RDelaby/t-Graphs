@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>Group Game</h1>
+
+	<button onclick="applyRed()">Red</button>
+	<button onclick="applyGreen()">Green</button>
+	<button onclick="applyBlue()">blue</button>
+
+	<svg id="game-svg" width="1000" height="500">
+	</svg>
+
+	<h2>Available Levels</h2>
+	<table id="levelsTable" border="1">
+	<thead>
+		<tr>
+		<th>Level #</th>
+		<th>Name</th>
+		<th>Action</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- Rows will be added dynamically -->
+	</tbody>
+	</table>
+
+	<script>
+		let levels = [];   // this will store all levels
+		const durationAnimation = 1000;
+		let vertexCount = 0;
+		let edgeCount = 0;
+		let labels = [];
+		let vertexX = [];
+		let vertexY = [];
+
+		fetch(`levels.json?t=${Date.now()}`)
+		.then(response => response.json())
+		.then(data => {
+			levels = data.levels;
+			displayLevelsTable();
+		});
+		
+		// Function to create table rows
+		function displayLevelsTable() {
+		const tbody = document.getElementById("levelsTable").querySelector("tbody");
+		tbody.innerHTML = ""; // clear existing rows
+
+		levels.forEach((level, index) => {
+			const row = document.createElement("tr");
+
+			// Level number
+			const cellNum = document.createElement("td");
+			cellNum.textContent = index + 1;
+			row.appendChild(cellNum);
+
+			// Level name
+			const cellName = document.createElement("td");
+			cellName.textContent = level.name;
+			row.appendChild(cellName);
+
+			// Action button
+			const cellAction = document.createElement("td");
+			const btn = document.createElement("button");
+			btn.textContent = "Load";
+			btn.onclick = () => loadLevel(index); // load level on click
+			cellAction.appendChild(btn);
+			row.appendChild(cellAction);
+
+			tbody.appendChild(row);
+		});
+		}
+
+
+		// Example function to load a level
+		function loadLevel(index) {
+		const level = levels[index];
+		console.log("Loading level:", level);
+		// Here you can generate your SVG vertices and edges based on `level`
+		
+		const svg = document.getElementById("game-svg");
+
+		svg.innerHTML = "";
+
+		vertexCount = level.vertices.length;
+		edgeCount = level.edges.length;
+
+		for (let i = 0;i < edgeCount;i++){
+			const e = level.edges[i];
+			const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+			const vfrom = level.vertices[e.from-1];
+			const vto = level.vertices[e.to-1];
+			
+			line.setAttribute("x1", vfrom.x);
+			line.setAttribute("y1", vfrom.y);
+			line.setAttribute("x2", vto.x);
+			line.setAttribute("y2", vto.y);
+			line.setAttribute("stroke",e.color);
+			line.setAttribute("stroke-width",2);
+			line.setAttribute("data-from",e.from);
+			line.setAttribute("data-to",e.to);
+			line.setAttribute("id",`edge-${i+1}`);
+			svg.appendChild(line);
+		}	
+
+
+		for (let i = 0;i < level.vertices.length;i++){
+			const v = level.vertices[i];
+			const circle = document.createElementNS("http://www.w3.org/2000/svg","circle");
+			circle.setAttribute("cx", v.x);
+			circle.setAttribute("cy", v.y);
+			circle.setAttribute("r",20);
+			circle.setAttribute("fill","white");
+			circle.setAttribute("stroke","black");
+			svg.appendChild(circle);
+
+			const vert = document.createElementNS("http://www.w3.org/2000/svg","text");
+			vert.setAttribute("x",v.x);
+			vert.setAttribute("y",v.y);
+			vert.setAttribute("text-anchor","middle");
+			vert.setAttribute("id",`vert-${i+1}`);
+			vert.setAttribute("font-size",30);
+			vert.setAttribute("dominant-baseline","middle");
+
+
+			vert.textContent = i+1;
+			svg.appendChild(vert);
+		}	
+
+
+		for (let i = 0; i < vertexCount;i++){
+			labels[i] = i+1;
+			const v = level.vertices[i]
+			vertexX[i] = v.x;
+			vertexY[i] = v.y;
+		}
+
+
+		}
+		
+		function redrawLabels() {
+
+			for (let i = 0; i < vertexCount; i ++){
+				const v = document.getElementById(`vert-${i+1}`);
+				v.textContent = labels[i];
+			}
+		}
+
+		function applyRed() {
+			for (let i = 0; i < edgeCount; i++){
+				const edge = document.getElementById(`edge-${i+1}`);
+				const fromVertex = edge.getAttribute("data-from");
+				const toVertex = edge.getAttribute("data-to");
+
+				if (edge.getAttribute("stroke") === "red"){
+					animateSwap(fromVertex-1,toVertex-1);
+					edge.setAttribute("stroke-width",5);
+					setTimeout(() => {
+  					edge.setAttribute("stroke-width", "2");  // back to original
+					}, durationAnimation);
+				}
+			}
+		}
+
+		function applyGreen() {
+			for (let i = 0; i < edgeCount; i++){
+				const edge = document.getElementById(`edge-${i+1}`);
+				const fromVertex = edge.getAttribute("data-from");
+				const toVertex = edge.getAttribute("data-to");
+
+				if (edge.getAttribute("stroke") === "green"){
+					animateSwap(fromVertex-1,toVertex-1);
+					edge.setAttribute("stroke-width",5);
+					setTimeout(() => {
+  					edge.setAttribute("stroke-width", "2");  // back to original
+					}, durationAnimation);
+				}
+			}
+		}
+
+		function applyBlue() {
+			for (let i = 0; i < edgeCount; i++){
+				const edge = document.getElementById(`edge-${i+1}`);
+				const fromVertex = edge.getAttribute("data-from");
+				const toVertex = edge.getAttribute("data-to");
+
+				if (edge.getAttribute("stroke") === "blue"){
+					animateSwap(fromVertex-1,toVertex-1);
+					edge.setAttribute("stroke-width", "5");
+					setTimeout(() => {
+  					edge.setAttribute("stroke-width", "2");  // back to original
+					}, durationAnimation);
+				}
+			}
+		}
+		
+		function animateSwap(i, j, duration = durationAnimation) {
+
+			const vElemI = document.getElementById(`vert-${i+1}`);
+			const vElemJ = document.getElementById(`vert-${j+1}`);
+			
+			const xStartI = vertexX[i];
+			const yStartI = vertexY[i];
+			const xStartJ = vertexX[j];
+			const yStartJ = vertexY[j];
+
+			// vect dir between elements at positions i and j
+
+			const vectx = (xStartJ-xStartI);
+			const vecty = (yStartJ-yStartI);
+
+			// the orthogonal to the vect dir 
+			
+			const norm = Math.sqrt(vectx * vectx + vecty * vecty);
+			
+			const vectorthx = (yStartJ-yStartI)/norm;
+			const vectorthy = (xStartI-xStartJ)/norm;
+
+			const lift = 50; // orthogonal lift
+
+			const startTime = performance.now();
+			
+			const ratio = lift/(norm + 2*lift);
+
+			function step(time) {
+				let t = (time - startTime) / duration;
+				t = Math.min(Math.max(t, 0), 1);
+
+				// Phase 1: lift
+				if (t <= ratio && t >= 0) {
+					const p = t / ratio; // 0 -> 1
+					vElemI.setAttribute("x", xStartI - p * vectorthx * lift);
+					vElemI.setAttribute("y", yStartI - p * vectorthy * lift);
+					vElemJ.setAttribute("x", xStartJ + p * vectorthx * lift);
+					vElemJ.setAttribute("y", yStartJ + p * vectorthy * lift);
+				}
+				// Phase 2: horizontal swap
+				if (t <= (1-ratio) && t >= ratio) {
+					const p = (t - ratio) / (1-2*ratio); // normalize 0.1->0.9 to 0->1
+					vElemI.setAttribute("x", xStartI - vectorthx * lift + p * vectx);
+					vElemI.setAttribute("y", yStartI - vectorthy * lift + p * vecty);
+					vElemJ.setAttribute("x", xStartJ + vectorthx * lift - p * vectx);
+					vElemJ.setAttribute("y", yStartJ + vectorthy * lift - p * vecty);
+				}
+				// Phase 3: lower
+				if (t < 1 && t >= (1-ratio)){
+					const p = (t - (1-ratio)) / ratio; // normalize 0.9->1.0
+					vElemI.setAttribute("x", xStartI - (1-p) * vectorthx * lift + vectx);
+					vElemI.setAttribute("y", yStartI - (1-p) * vectorthy * lift + vecty);
+					vElemJ.setAttribute("x", xStartJ + (1-p) * vectorthx * lift - vectx);
+					vElemJ.setAttribute("y", yStartJ + (1-p) * vectorthy * lift - vecty);
+				}
+
+				if (t < 1) requestAnimationFrame(step);
+				else {
+					// finalize swap
+					[labels[i], labels[j]] = [labels[j], labels[i]]; // swap labels
+					redrawLabels(); // update numbers in place
+
+					// reset x/y to original positions
+					vElemI.setAttribute("x", vertexX[i]);
+					vElemI.setAttribute("y", vertexY[i]);
+					vElemJ.setAttribute("x", vertexX[j]);
+					vElemJ.setAttribute("y", vertexY[j]);
+				}
+			}
+
+			requestAnimationFrame(step);
+		}
+
+
+	</script>
+  </body>
+</html>
